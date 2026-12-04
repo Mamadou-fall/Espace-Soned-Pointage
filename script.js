@@ -6,7 +6,7 @@
 /* ---------- 1. RÉGLAGES ---------- */
 const CONFIG = {
   site: { lat: 14.74282340329234, lng: -17.28942341797315, radius: 100, maxAcc: 150 },   // Soned Afrique (mètres)
-  endpoint: 'https://script.google.com/macros/s/AKfycbzFhi-PImtA4SG6576bfDu3MzQq_zSC_ZZa1uw7n8oM7G1hGK2wez6oC3xZsxo8dRGc/exec',   // ← adresse « /exec » du script Google (voir README)
+  endpoint: 'https://script.google.com/macros/s/AKfycbzsrDTDHaM8JPIPsDaHcxfCtx-Hh-9qRjNcPAb4j5dWy0hSr9S1-zLHIz-NpGfjwKY/exec',   // ← adresse « /exec » du script Google (voir README)
   version: '12.0',                       // version attendue du script Google
   tz: 'Africa/Dakar',
   devMail: 'fatina200118@gmail.com'     // développeur : Mamadou Fall
