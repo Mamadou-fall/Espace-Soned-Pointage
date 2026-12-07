@@ -6,7 +6,7 @@
 /* ---------- 1. RÉGLAGES ---------- */
 const CONFIG = {
   site: { lat: 14.74282340329234, lng: -17.28942341797315, radius: 100, maxAcc: 150 },   // Soned Afrique (mètres)
-  endpoint: 'https://script.google.com/macros/s/AKfycbzsrDTDHaM8JPIPsDaHcxfCtx-Hh-9qRjNcPAb4j5dWy0hSr9S1-zLHIz-NpGfjwKY/exec',   // ← adresse « /exec » du script Google (voir README)
+  endpoint: 'https://script.google.com/macros/s/AKfycbzFhi-PImtA4SG6576bfDu3MzQq_zSC_ZZa1uw7n8oM7G1hGK2wez6oC3xZsxo8dRGc/exec',   // ← adresse « /exec » du script Google (voir README)
   version: '12.0',                       // version attendue du script Google
   tz: 'Africa/Dakar',
   devMail: 'fatina200118@gmail.com'     // développeur : Mamadou Fall
@@ -29,7 +29,7 @@ const LANG_KEY = 'pscann_lang', THEME_KEY = 'pscann_theme';
 let LANG = store.get(LANG_KEY) || 'fr';
 function T(key, fr) { return (LANG === 'wo' && window.WO && window.WO[key]) ? window.WO[key] : fr; }
 function paintChrome() { const b = $('#langBtn'); if (b) { b.textContent = LANG === 'wo' ? 'FR' : 'WO'; b.setAttribute('aria-pressed', LANG === 'wo'); b.title = LANG === 'wo' ? 'Revenir au français' : 'Nder ci wolof (quelques mots)'; } }
-function setLang(l) { LANG = l; store.set(LANG_KEY, l); paintChrome(); renderHi(); if (tab === 'me' && meData) drawMe(); if (!$('#done').hidden) renderPoint(); }
+function setLang(l) { LANG = l; store.set(LANG_KEY, l); paintChrome(); renderPoint(); if (tab === 'me' && meData) drawMe(); }
 function toggleLang() { setLang(LANG === 'fr' ? 'wo' : 'fr'); }
 function applyTheme(th) { document.documentElement.setAttribute('data-theme', th); store.set(THEME_KEY, th); const b = $('#themeBtn'); if (b) b.setAttribute('aria-pressed', th === 'dark'); }
 function initTheme() { const s = store.get(THEME_KEY); applyTheme(s === 'dark' || s === 'light' ? s : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')); }
@@ -84,7 +84,7 @@ function openModal(html, locked = false) {
 }
 function closeModal() { if (typeof stopScanner === 'function') stopScanner(); $('#modal').hidden = true; $('#modalBox').innerHTML = ''; document.body.style.overflow = ''; modalLocked = false; }
 function confirmModal(html, okLabel, fn, cls = '') {
-  openModal(`${html}<div class="modal-actions"><button type="button" class="btn line" data-close>Annuler</button><button type="button" class="btn ${cls}" id="cmOk">${esc(okLabel)}</button></div>`);
+  openModal(`${html}<div class="modal-actions"><button type="button" class="btn line" data-close>${T('cancel', 'Annuler')}</button><button type="button" class="btn ${cls}" id="cmOk">${esc(okLabel)}</button></div>`);
   $('#cmOk').onclick = async () => { const b = $('#cmOk'); b.disabled = true; try { await fn(); } finally { if (b.isConnected) b.disabled = false; } };
 }
 document.addEventListener('click', e => {
@@ -251,6 +251,7 @@ function renderWhere() {
   const i = S.info, noTele = !!i && i.tele === false;
   $('#whereH').textContent = i ? `${first(i.name)}, où travaillez-vous aujourd’hui ?` : 'Où travaillez-vous aujourd’hui ?';
   $('#wTele').disabled = noTele; $('#wTeleSm').textContent = noTele ? 'Non activé pour vous' : 'Depuis un de mes lieux enregistrés';
+  if ($('#wTeleLbl')) $('#wTeleLbl').textContent = T('atHome', 'En télétravail');
 }
 function chooseWhere(w) { S.where = w; store.set(WORK_KEY, w); S.mode = 'loading'; geoAsked = false; renderPoint(); }
 /* Bureau : scanner le QR de l'entrée ou le badge (caméra de l'application, sinon appareil photo du téléphone) */
@@ -454,7 +455,7 @@ function openUrgent() {
   openModal(`<button class="modal-x" data-close type="button" aria-label="Fermer">×</button><h2>🚨 J’ai une urgence</h2><p class="muted">Expliquez en une phrase. Le RH est prévenu tout de suite. S’il accepte, votre départ est pointé pour vous.</p>
     <label>Votre message<textarea id="ugT" rows="3" maxlength="400" placeholder="Ex : Mon enfant est malade, je dois partir."></textarea></label>
     <label>Photo ou justificatif (facultatif)<input id="ugI" type="file" accept="image/*"></label><p class="err" id="ugErr" role="alert"></p>
-    <div class="modal-actions"><button class="btn danger" id="ugOk" type="button">Envoyer au RH</button></div>`);
+    <div class="modal-actions"><button class="btn danger" id="ugOk" type="button">${T('sendToHR', 'Envoyer au RH')}</button></div>`);
   $('#ugOk').onclick = async () => {
     const txt = $('#ugT').value.trim(); if (txt.length < 3) return void ($('#ugErr').textContent = 'Expliquez brièvement.');
     $('#ugOk').disabled = true;
@@ -627,7 +628,7 @@ function annCard(d) {
 function openAddPlace() {
   openModal(`<h2>Ajouter un lieu de télétravail</h2><p class="muted">Placez-vous à l’endroit où vous travaillez, puis donnez-lui un nom.</p>
     <label>Nom du lieu<input id="plN" maxlength="30" placeholder="Ex : Maison, Chez ma sœur"></label><p class="err" id="plErr" role="alert"></p>
-    <div class="modal-actions"><button class="btn line" data-close type="button">Annuler</button><button class="btn" id="plOk" type="button">${IC_PIN} Enregistrer ici</button></div>`);
+    <div class="modal-actions"><button class="btn line" data-close type="button">${T('cancel', 'Annuler')}</button><button class="btn" id="plOk" type="button">${IC_PIN} ${T('save', 'Enregistrer')} ici</button></div>`);
   $('#plOk').onclick = async () => {
     const n = $('#plN').value.trim(); if (n.length < 2) return void ($('#plErr').textContent = 'Donnez un nom au lieu.');
     $('#plOk').disabled = true; $('#plErr').textContent = 'Recherche de votre position…';
@@ -648,7 +649,7 @@ async function openChat() {
       <label>Photo ou justificatif (facultatif)<input id="chI" type="file" accept="image/*"></label>
       <label class="sw"><input id="chJ" type="checkbox"> C’est un justificatif d’absence ou de retard</label>
       <label id="chDW" hidden>Jour concerné<input id="chD" type="date" max="${today()}" value="${today()}"></label>
-      <p class="err" id="chErr" role="alert"></p><div class="modal-actions"><button class="btn" id="chOk" type="button">Envoyer au RH</button></div>`);
+      <p class="err" id="chErr" role="alert"></p><div class="modal-actions"><button class="btn" id="chOk" type="button">${T('sendToHR', 'Envoyer au RH')}</button></div>`);
     const box = $('#chBox'); box.scrollTop = box.scrollHeight;
     $('#chJ').onchange = () => ($('#chDW').hidden = !$('#chJ').checked);
     $('#chOk').onclick = async () => {
@@ -688,7 +689,7 @@ function openChangePin() {
     <label>Nouveau code (4 chiffres)<input id="npA" class="pinbox" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
     <label>Confirmez<input id="npB" class="pinbox" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
     <p class="err" id="npErr" role="alert"></p>
-    <div class="modal-actions"><button class="btn line" data-close type="button">Annuler</button><button class="btn" id="npOk" type="button">Enregistrer</button></div>`);
+    <div class="modal-actions"><button class="btn line" data-close type="button">${T('cancel', 'Annuler')}</button><button class="btn" id="npOk" type="button">${T('save', 'Enregistrer')}</button></div>`);
   $$('#modalBox .pinbox').forEach(i => i.addEventListener('input', () => (i.value = i.value.replace(/\D/g, '').slice(0, 4))));
   $('#npOk').onclick = async () => {
     const a = $('#npA').value, b = $('#npB').value, err = $('#npErr');
