@@ -1,5 +1,5 @@
 /* Espace Soned Afrique — Développé par Mamadou Fall. Met en cache uniquement les fichiers du site (jamais les pointages). */
-const CACHE = 'espace-soned-12-0';
+const CACHE = 'espace-soned-12-1';
 const FILES = ['./', 'index.html', 'style.css', 'script.js', 'admin.js', 'qr.js', 'logo.js', 'i18n.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/dev.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
